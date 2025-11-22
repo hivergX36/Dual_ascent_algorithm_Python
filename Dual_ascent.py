@@ -27,9 +27,9 @@ class dual_ascent:
     def display_primal_program(self):
         print("Primal program:")
         print("Minimize: ")
-        print("f(x) = " + str(self.quadratic_variable_coefficient) + "x^2 + " + str(self.non_square_coefficient) + "x + " + str(self.Constant))
+        print("f(x) = " + str(self.history["x^2"]) + "x^2 + " + str(self.history["x"]) + "x + " + str(self.history["constant"]))
         print("Subject to: ")
-        print(str(self.Matrix_constraint) + "x >= " + str(self.b))
+        print(str(self.history["constraint_cost"]) + "x >= " + str(self.history["constraint_bound"]))
         
         
 
@@ -55,14 +55,19 @@ class dual_ascent:
         index_word = 0
         dictionnary_word = [
         "nb_obj",
-        "quadratic_variable_coefficient",
-        "non_square_coefficient",
-        "Constant","objective_quadratic_cost","constraint_cost","constraint_bound","argmin_lagrangian"]
+        "x^2",
+        "x",
+        "constant","constraint_cost","constraint_bound","argmin_lagrangian"]
         fichier = open(text, "r",encoding="utf8")
         lines = fichier.readlines()
         lines = [lines[i] for i in range(len(lines)) if lines[i] != "\n"]
         lines = [ re.sub("\n", "", lines[i]) for i in range(len(lines))]
-        
+        lines = [re.sub(":", "", lines[i]) for i in range(len(lines))]
+        for w in dictionnary_word:
+            for i in range(len(lines)):
+                if w in lines[i]:
+                    index_word = i + 1
+                    self.history[w] = float(lines[index_word])
         print("lines: ", lines)
    
         
