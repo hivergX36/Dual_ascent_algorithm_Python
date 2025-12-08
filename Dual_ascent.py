@@ -5,21 +5,18 @@ class dual_ascent:
     def __init__(self,number) -> None:
         self.name = "Dual ascent program: " + str(number)
         self.primal = {
-            "x^2": 0,
-            "x": 0,
-            "constant": 0,
-            "constaint_cost": 0,
-            "constraint_bound": 0,
-            "argmin_lagrangian": 0,
+            "a1x^2": 0,
+            "b1x": 0,
+            "c1": 0,
+            "a2x^2": 0,
+            "b2x": 0,
+            "c2": 0,
             }
-        self.nb_obj = 0 
-        self.quadratic_variable_coefficient = 0
-        self.non_square_coefficient = 0 
-        self.Constant = 0
-        self.cost_objective = 0
-        self.Matrix_constraint = 0
-        self.gradient = 0 
-        self.b = 0
+        self.x_opt = 0 
+        self.lambda_opt = 0 
+        self.test_quadratic_program = True
+        self.test_linear_program = True
+
         
     def rename(self, new_name):
         self.name = new_name
@@ -27,9 +24,9 @@ class dual_ascent:
     def display_primal_program(self):
         print("Primal program:")
         print("Minimize: ")
-        print("f(x) = " + str(self.primal["x^2"]) + "x^2 + " + str(self.primal["x"]) + "x + " + str(self.primal["constant"]))
+        print("f(x) = " + str(self.primal["a1x^2"]) + "x^2 + " + str(self.primal["b1x"]) + "x + " + str(self.primal["c1"]))
         print("Subject to: ")
-        print(str(self.primal["constraint_cost"]) + "x >= " + str(self.primal["constraint_bound"]))
+        print(str(self.primal["a2x^2"]) + "x^2 + " + str(self.primal["b2x"]) + "x >= " + str(self.primal["c2"]))
         
         
 
@@ -54,10 +51,10 @@ class dual_ascent:
     def read_data(self,text):
         index_word = 0
         dictionnary_word = [
-        "nb_obj",
-        "x^2",
-        "x",
-        "constant","constraint_cost","constraint_bound","argmin_lagrangian"]
+        "a1x^2",
+        "b1x",
+        "c1",
+        "a2x^2","b2x","c2"]
         fichier = open(text, "r",encoding="utf8")
         lines = fichier.readlines()
         lines = [lines[i] for i in range(len(lines)) if lines[i] != "\n"]
@@ -71,27 +68,62 @@ class dual_ascent:
         print("lines: ", lines)
         
         
-    def conjugate_function(self,lamda): 
-        result = 0 
-        if self.history["x^2"] > 0:
-            result = (self.history["constraint_cost"] * lamda - self.history["cosntraint_bound"]) / (2 * self.history["x^2"])
+    def test_quadratic_program(self):
+        a1 = self.primal["a1x^2"]
+        a2 = self.primal["a2x^2"]
+        if (a1 != 0 or a2 != 0):
+            self.test_quadratic_program = True
         else:
-            result = self.history["constraint_cost"] * lamda - self.history["cosntraint_bound"]
-        return result
+            self.test_quadratic_program = False
+        
     
+
+    def test_linear_program(self): 
+        b2 = self.primal["b2x"]
+        if (b2 != 0):
+            self.test_linear_program = True
+        else:
+            self.test_linear_program = False
     
-    def lambda_update(self,lamda,step_size):
-        new_lamda = lamda + step_size * (self.history["constraint_cost"] * self.history["argmin_lagrangian"] - self.history["constraint_bound"])
-        if new_lamda < 0:
-            new_lamda = 0
-        return new_lamda
+    def calulate_solution_linear_programming(self): 
+        c2 = self.primal["c2"]
+        b2 = self.primal["b2x"]
+        x = c2 / b2
+        return x
+
     
+        
+        
+    def arg_min_Lagrangian(self,lambda_value):     
+        x = 0
+        a1 = self.primal["a1x^2"]
+        b1 = self.primal["b1x"]
+        a2 = self.primal["a2x^2"]
+        b2 = self.primal["b2x"]
+        numerator = b2 * lambda_value - b1;
+        denominator = 2 * (a1 - lambda_value * a2);
+        if (denominator != 0):
+            x = numerator / denominator
+        else:
+            print("Denominator is Null, we have a linear program with one constraint.")
+            x = 0
+        return x
+
+    
+    def lambda_update(self,x,step_size,lambda_value):
+        a2 = self.primal["a2x^2"]
+        b2 = self.primal["b2x"]
+        c2 = self.primal["c2"]
+        new_lambda = lambda_value + step_size * (c2  - a2 * x**2 - b2 * x )
+        if new_lambda < 0:
+            new_lambda = 0
+        return new_lambda
+
     
     def solve_dual_ascent(self,initial_lambda,step_size,max_iter):
         lamda = initial_lambda
-        self.history = self.primal.copy()
         for k in range(max_iter):
-            self.history["argmin_lagrangian"] = self.conjugate_function(lamda)
+            self.primal["argmin_lagrangian"] = self.conjugate_function(lamda)
             lamda = self.lambda_update(lamda,step_size)
-        return lamda, self.history["argmin_lagrangian"]
+        return lamda, self.primal["argmin_lagrangian"]
     

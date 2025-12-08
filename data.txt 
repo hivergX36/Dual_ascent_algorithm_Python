@@ -1,14 +1,14 @@
-x^2:
+a1x^2:
 3
-x:
+b1x:
 4
-constant:
+c1:
 6
-constraint_cost:
+a2x^2:
 2
-constraint_bound:
+b2x:
 6
-argmin_lagrangian:
+c2:
 1
 
 
